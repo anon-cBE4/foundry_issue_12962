@@ -1,25 +1,13 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.19;
 
-import "forge-std/Test.sol";
-import "./RuntimeLib.sol";
+import "forge-std/Script.sol";
+import "../src/RuntimeLib.sol";
 
-/*
-contract Router {
-    event Log(string func, address sender, uint value, bytes data);
+contract RuntimeLibScript is Script {
+    function run() public {
+        vm.startBroadcast();
 
-    receive() external payable {
-        emit Log("receive", msg.sender, msg.value, "");
-    }
-
-    fallback() external payable {
-        emit Log("fallback", msg.sender, msg.value, msg.data);
-    }
-}
-*/
-
-contract RuntimeLibTest is Test {
-    function testDeployRawBytecode() public {
         // Raw runtime bytecode of the Router contract
         bytes memory code = hex"608060405236610044577ff7f75251dee7d7fc22deac3247729ebe7c86541f35930bf10c2a4207479a3b6c333460405161003a929190610172565b60405180910390a1005b7ff7f75251dee7d7fc22deac3247729ebe7c86541f35930bf10c2a4207479a3b6c333460003660405161007a949392919061025a565b60405180910390a1005b600082825260208201905092915050565b7f7265636569766500000000000000000000000000000000000000000000000000600082015250565b60006100cb600783610084565b91506100d682610095565b602082019050919050565b600073ffffffffffffffffffffffffffffffffffffffff82169050919050565b600061010c826100e1565b9050919050565b61011c81610101565b82525050565b6000819050919050565b61013581610122565b82525050565b600082825260208201905092915050565b50565b600061015c60008361013b565b91506101678261014c565b600082019050919050565b6000608082019050818103600083015261018b816100be565b905061019a6020830185610113565b6101a7604083018461012c565b81810360608301526101b88161014f565b90509392505050565b7f66616c6c6261636b000000000000000000000000000000000000000000000000600082015250565b60006101f7600883610084565b9150610202826101c1565b602082019050919050565b82818337600083830152505050565b6000601f19601f8301169050919050565b6000610239838561013b565b935061024683858461020d565b61024f8361021c565b840190509392505050565b60006080820190508181036000830152610273816101ea565b90506102826020830187610113565b61028f604083018661012c565b81810360608301526102a281848661022d565b90509594505050505056fea2646970667358221220749a95417d16869c0020868fb950c3602810c6148809abb4489b45f51181536964736f6c63430008130033";
 
@@ -27,11 +15,17 @@ contract RuntimeLibTest is Test {
         address deployed = RuntimeLib.deploy(code);
         
         // Assert deployment was successful
-        assertTrue(deployed != address(0), "Deployment failed, address is zero");
+        require(deployed != address(0), "Deployment failed, address is zero");
+
+        console.log("Deployed Router contract to:", deployed);
 
         // Send 0 ETH and empty data
         // This should trigger the receive() function (0x72656365697665... in hex)
         (bool success, ) = deployed.call{value: 0}("");
-        assertTrue(success, "Call to deployed contract failed");
+        require(success, "Call to deployed contract failed");
+
+        console.log("Successfully called receive() function.");
+
+        vm.stopBroadcast();
     }
 }
